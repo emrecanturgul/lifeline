@@ -2,6 +2,7 @@
 
 ## hazırlık (sunumdan önce)
 1. `.env` içinde `LLM_PROVIDER=anthropic` ve `LLM_FORCE_CHEAP=false` olsun (kalite için güçlü model). anahtar yoksa `LLM_PROVIDER=fake`.
+   sunumdan önce bir kez: `uv run python -m app.scripts.verify_demo --yes` (smoke + örnek sahne + eval, tek rapor).
 2. terminal 1: `uv run fastapi dev`
 3. terminal 2: `cd frontend && npm run dev`
 4. tarayıcıda http://localhost:3000 aç. eski profil açılırsa "yeni bir hayat kur"a bas.

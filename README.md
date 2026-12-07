@@ -46,4 +46,5 @@ No API key yet? Set `LLM_PROVIDER=fake` in `.env`: the whole game runs offline w
 uv run pytest                                 # tests (no db, no llm)
 uv run python -m evals.run_evals --limit 5    # analyser eval
 uv run python -m app.scripts.llm_smoke        # first real llm call
+uv run python -m app.scripts.verify_demo --yes # full real-llm demo check, one report
 ```

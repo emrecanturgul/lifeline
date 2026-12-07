@@ -1,0 +1,20 @@
+{"id": "a01", "text": "I am living here since three years.", "patterns": {"present_perfect_since_for": false}, "error_types": ["tense", "since_for"]}
+{"id": "a02", "text": "I've lived in Izmir for five years.", "patterns": {"present_perfect_since_for": true}, "error_types": []}
+{"id": "a03", "text": "She has worked at the hospital since 2021.", "patterns": {"present_perfect_since_for": true}, "error_types": []}
+{"id": "a04", "text": "I used to play football every weekend when I was a student.", "patterns": {"used_to": true}, "error_types": []}
+{"id": "a05", "text": "I was used to live in Ankara.", "patterns": {"used_to": false}, "error_types": ["verb_form"]}
+{"id": "a06", "text": "I'd rather stay home tonight, I'm tired.", "patterns": {"would_rather": true}, "error_types": []}
+{"id": "a07", "text": "I'd rather to walk than take the bus.", "patterns": {"would_rather": false}, "error_types": ["verb_form"]}
+{"id": "a08", "text": "Could you help me with this box, please?", "patterns": {"polite_requests": true}, "error_types": []}
+{"id": "a09", "text": "Would you mind to close the window?", "patterns": {"polite_requests": false}, "error_types": ["verb_form"]}
+{"id": "a10", "text": "I am agree with you, it is a good idea.", "patterns": {"agree_disagree": false}, "error_types": ["be_with_verb"]}
+{"id": "a11", "text": "I see your point, but I don't agree.", "patterns": {"agree_disagree": true}, "error_types": []}
+{"id": "a12", "text": "Sorry, I did a mistake in the report.", "patterns": {"make_vs_do": false}, "error_types": ["make_do"]}
+{"id": "a13", "text": "If it will rain tomorrow, we will stay inside.", "patterns": {"first_conditional": false}, "error_types": ["tense"]}
+{"id": "a14", "text": "If I had more money, I would buy a bigger flat.", "patterns": {"second_conditional": true, "comparatives": true}, "error_types": []}
+{"id": "a15", "text": "How about go to the beach on Saturday?", "patterns": {"suggestions": false}, "error_types": ["verb_form"]}
+{"id": "a16", "text": "Why don't we order pizza tonight?", "patterns": {"suggestions": true}, "error_types": []}
+{"id": "a17", "text": "This phone is more cheap than the other one.", "patterns": {"comparatives": false}, "error_types": ["comparative"]}
+{"id": "a18", "text": "I am engineer and I work in a big company.", "patterns": {}, "error_types": ["article"]}
+{"id": "a19", "text": "I was cooking when the lights went out.", "patterns": {"past_simple_vs_continuous": true}, "error_types": []}
+{"id": "a20", "text": "ok thanks", "patterns": {}, "error_types": []}

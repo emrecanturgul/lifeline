@@ -45,16 +45,16 @@ PROFILE = SimpleNamespace(
 
 
 def test_narrator_notes_are_marked_as_addressed_to_the_learner() -> None:
-    msgs = [SimpleNamespace(role="narrator", content="You decide: invite her for tea")]
+    msgs = [SimpleNamespace(role="narrator", content="You chose: invite her for tea")]
     assert story._history(msgs) == [
-        {"role": "user", "content": "[scene note for the learner: You decide: invite her for tea]"}
+        {"role": "user", "content": "[scene note for the learner: You chose: invite her for tea]"}
     ]
 
 
-def test_choice_is_framed_as_the_learners_action_aimed_at_the_character() -> None:
+def test_choice_is_framed_as_the_learners_finished_decision() -> None:
     state = SceneState(beat_index=3, choice_made=SKELETON.choice_point.options[0].intent)
     system = story._character_system(DRESSED, SKELETON, state, PROFILE, PATTERNS, [])
     assert story.CHARACTER_PROMPT_VERSION == 2
     assert "You are only Elif. The learner is Zeynep." in system
-    assert 'the learner (Zeynep) chose: "label 0"' in system
-    assert "react to it as the receiver" in system
+    assert 'the learner (Zeynep) has already decided: "label 0"' in system
+    assert "it is their decision, not yours" in system

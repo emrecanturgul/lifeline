@@ -225,9 +225,10 @@ def _character_system(
             (c.label for c in dressed.choice_options if c.intent == option.intent), option.intent
         )
         choice_context = (
-            f'- the learner ({profile.display_name}) chose: "{label}". this is an action by the '
-            f"learner, aimed at you ({main.name}); react to it as the receiver, do not do it "
-            f"yourself. story consequence: {option.consequence}"
+            f'- the learner ({profile.display_name}) has already decided: "{label}". it is their '
+            f"decision, not yours: respond to it right away as {main.name}, the other person in "
+            f"the scene, and never make or repeat it yourself. story consequence: "
+            f"{option.consequence}"
         )
     else:
         choice_context = f"- a choice is coming soon: {dressed.choice_prompt}"
@@ -355,7 +356,8 @@ async def make_choice(
         raise ConflictError(str(e)) from e
 
     label = next((o.label for o in dressed.choice_options if o.intent == intent), intent)
-    await story_repo.add_message(session, scene.id, "narrator", f"You decide: {label}")
+    # past tense: "You decide:" read like an order, so the model thought nothing was decided yet
+    await story_repo.add_message(session, scene.id, "narrator", f"You chose: {label}")
 
     patterns = await analysis_service.load_patterns(session)
     messages = await story_repo.list_messages(session, scene.id)

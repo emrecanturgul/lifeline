@@ -2,8 +2,8 @@ from functools import lru_cache
 from urllib.parse import urlparse
 
 from pydantic import SecretStr
-from sqlalchemy import URL
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from sqlalchemy import URL
 
 
 class Settings(BaseSettings):

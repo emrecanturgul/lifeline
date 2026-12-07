@@ -21,11 +21,9 @@ target_metadata = Base.metadata
 DATABASE_URL = get_settings().database_url
 
 
-def include_object(obj, name, type_, reflected, compare_to) -> bool:  # noqa: ANN001
+def include_object(obj, name, type_, reflected, compare_to) -> bool:
     # supabase owns other schemas (auth, storage, ...); only manage our own tables
-    if type_ == "table" and obj.schema not in (None, "public"):
-        return False
-    return True
+    return type_ != "table" or obj.schema in (None, "public")
 
 
 def run_migrations_offline() -> None:

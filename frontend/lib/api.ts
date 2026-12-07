@@ -18,6 +18,7 @@ export type Chapter = {
   order_no: number;
   title: string;
   situation: string;
+  teaser: string;
   target_patterns: string[];
 };
 

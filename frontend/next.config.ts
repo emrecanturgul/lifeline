@@ -4,6 +4,7 @@ const BACKEND_URL = process.env.BACKEND_URL ?? "http://127.0.0.1:8000";
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
+  devIndicators: false, // keep the demo screen clean
   partialPrefetching: true,
   turbopack: {
     rules: {

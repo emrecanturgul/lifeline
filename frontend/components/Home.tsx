@@ -18,6 +18,7 @@ export function Home({
   const [finished, setFinished] = useState<number[]>([]);
   const [activeScene, setActiveScene] = useState<string | null>(null);
   const [recommended, setRecommended] = useState<Recommended | null>(null);
+  const [loaded, setLoaded] = useState(false);
   const [starting, setStarting] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -29,6 +30,7 @@ export function Home({
         setFinished(p.finished_chapter_ids);
         setActiveScene(p.active_scene_id);
         setRecommended(p.recommended);
+        setLoaded(true);
       })
       .catch((e: Error) => setError(`hikâye yüklenemedi: ${e.message}. sunucu çalışıyor mu?`));
   }, [profile.id]);
@@ -73,7 +75,10 @@ export function Home({
           </button>
         )}
 
-        <ol className="mt-10 space-y-1 border-l-2 border-line pl-6">
+        {!loaded && !error && (
+          <p className="mt-10 text-ink-soft" role="status">hikâyen yükleniyor…</p>
+        )}
+        <ol className="mt-10 space-y-1 border-l-2 border-line pl-6" hidden={!loaded}>
           {chapters.map((c) => {
             const done = finished.includes(c.id);
             const isNext = next?.id === c.id;
@@ -88,7 +93,7 @@ export function Home({
                 <h2 lang="en" className={`text-2xl font-bold ${!done && !isNext ? "text-ink-soft" : ""}`}>
                   {c.title}
                 </h2>
-                <p className="mt-1 max-w-prose text-ink-soft" lang="en">{c.situation}</p>
+                <p className="mt-1 max-w-prose text-ink-soft">{c.teaser || c.situation}</p>
                 {isNext && recommended && recommended.weak_patterns.length > 0 && (
                   <p className="mt-2 max-w-prose text-sm">
                     {recommended.replay ? "tekrar için önerilen. " : "sıradaki bölüm olarak seçildi. "}
@@ -113,7 +118,7 @@ export function Home({
       </div>
 
       <aside className="md:pt-24">
-        <PatternMap mastery={mastery} />
+        {loaded && <PatternMap mastery={mastery} />}
         <button onClick={onReset} className="mt-10 text-sm text-ink-soft underline underline-offset-4">
           yeni bir hayat kur
         </button>

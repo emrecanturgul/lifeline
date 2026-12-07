@@ -49,6 +49,7 @@ class ChapterSkeleton(BaseModel):
     title: str
     level: Level
     situation: str
+    teaser: str = Field(default="", description="one short line in turkish shown to the learner")
     target_patterns: list[str] = Field(min_length=1, max_length=3)
     learner_goal: str
     characters: list[CharacterRole] = Field(min_length=1, max_length=3)

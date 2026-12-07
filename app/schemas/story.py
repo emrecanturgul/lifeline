@@ -59,6 +59,7 @@ class ChapterRead(BaseModel):
     order_no: int
     title: str
     situation: str
+    teaser: str
     target_patterns: list[str]
 
 

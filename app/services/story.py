@@ -55,6 +55,7 @@ def chapter_read(chapter: Chapter) -> ChapterRead:
         order_no=chapter.order_no,
         title=chapter.title,
         situation=chapter.situation,
+        teaser=skeleton.teaser,
         target_patterns=skeleton.target_patterns,
     )
 

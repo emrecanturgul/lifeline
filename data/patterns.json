@@ -1,0 +1,178 @@
+[
+  {
+    "code": "present_perfect_since_for",
+    "title": "have/has + V3 + since/for",
+    "level": "b1",
+    "description": "Talk about a situation that started in the past and is still true. 'for' + a period, 'since' + a starting point.",
+    "examples": {
+      "correct": ["I've lived here for three years.", "She has worked at the hospital since 2021."],
+      "common_errors": [
+        {"wrong": "I am living here since three years.", "right": "I've lived here for three years.", "why": "Turkish uses present tense ('üç yıldır burada yaşıyorum'); English needs present perfect, and 'for' with a period."},
+        {"wrong": "I've known him since five years.", "right": "I've known him for five years.", "why": "'since' needs a starting point, 'for' needs a duration."}
+      ]
+    }
+  },
+  {
+    "code": "present_perfect_continuous",
+    "title": "have been + V-ing",
+    "level": "b1",
+    "description": "An activity that started in the past and is still going on, often with an emphasis on duration.",
+    "examples": {
+      "correct": ["I've been waiting for twenty minutes.", "They have been working on this project all week."],
+      "common_errors": [
+        {"wrong": "I am waiting for twenty minutes.", "right": "I've been waiting for twenty minutes.", "why": "Turkish '-dır' with present tense maps to present perfect continuous in English."}
+      ]
+    }
+  },
+  {
+    "code": "used_to",
+    "title": "used to + V1",
+    "level": "b1",
+    "description": "Past habits or states that are no longer true.",
+    "examples": {
+      "correct": ["I used to play football every weekend.", "There used to be a cinema here."],
+      "common_errors": [
+        {"wrong": "I was used to play football.", "right": "I used to play football.", "why": "'be used to' means 'alışkın olmak'; past habits are just 'used to + V1'."},
+        {"wrong": "I use to live in Izmir.", "right": "I used to live in Izmir.", "why": "In positive sentences it is always 'used to'."}
+      ]
+    }
+  },
+  {
+    "code": "would_rather",
+    "title": "I'd rather + V1 (than ...)",
+    "level": "b1",
+    "description": "Express a preference politely.",
+    "examples": {
+      "correct": ["I'd rather stay home tonight.", "I'd rather walk than take the bus."],
+      "common_errors": [
+        {"wrong": "I'd rather to stay home.", "right": "I'd rather stay home.", "why": "'would rather' is followed by the bare verb, no 'to'."}
+      ]
+    }
+  },
+  {
+    "code": "polite_requests",
+    "title": "Could you ... / Would you mind + V-ing",
+    "level": "b1",
+    "description": "Ask for help or a favour politely.",
+    "examples": {
+      "correct": ["Could you help me with this box?", "Would you mind turning the music down?"],
+      "common_errors": [
+        {"wrong": "Would you mind to close the window?", "right": "Would you mind closing the window?", "why": "'mind' is followed by V-ing."},
+        {"wrong": "Give me the salt.", "right": "Could you pass me the salt?", "why": "A direct imperative sounds rude in English; Turkish '-r misin' maps to 'could you'."}
+      ]
+    }
+  },
+  {
+    "code": "agree_disagree",
+    "title": "I agree / I don't agree / I see your point, but ...",
+    "level": "b1",
+    "description": "Agree or disagree with someone's opinion.",
+    "examples": {
+      "correct": ["I agree with you.", "I see your point, but I don't think it's a good idea."],
+      "common_errors": [
+        {"wrong": "I am agree with you.", "right": "I agree with you.", "why": "'agree' is a verb; it does not need 'am' (like 'katılıyorum')."},
+        {"wrong": "I am not agree.", "right": "I don't agree.", "why": "Negative of a verb uses 'don't'."}
+      ]
+    }
+  },
+  {
+    "code": "make_vs_do",
+    "title": "make vs do",
+    "level": "b1",
+    "description": "'make' for creating or producing (make a decision, make a mistake); 'do' for tasks and activities (do homework, do the shopping).",
+    "examples": {
+      "correct": ["I need to make a decision.", "I'll do the dishes after dinner."],
+      "common_errors": [
+        {"wrong": "I did a mistake.", "right": "I made a mistake.", "why": "Turkish 'yapmak' covers both; 'mistake' goes with 'make'."},
+        {"wrong": "Can you make me a favour?", "right": "Can you do me a favour?", "why": "Fixed expression: 'do someone a favour'."}
+      ]
+    }
+  },
+  {
+    "code": "first_conditional",
+    "title": "If + present, will + V1",
+    "level": "b1",
+    "description": "Real or likely future situations and their results.",
+    "examples": {
+      "correct": ["If it rains, we'll stay inside.", "If you call me, I'll come."],
+      "common_errors": [
+        {"wrong": "If it will rain, we will stay inside.", "right": "If it rains, we'll stay inside.", "why": "No 'will' in the 'if' clause, even though Turkish uses future ('yağarsa')."}
+      ]
+    }
+  },
+  {
+    "code": "second_conditional",
+    "title": "If + past, would + V1",
+    "level": "b1",
+    "description": "Unreal or imaginary present/future situations.",
+    "examples": {
+      "correct": ["If I had more time, I would learn the guitar.", "If I were you, I'd talk to her."],
+      "common_errors": [
+        {"wrong": "If I would have money, I would buy a car.", "right": "If I had money, I would buy a car.", "why": "The 'if' clause uses past simple, not 'would'."}
+      ]
+    }
+  },
+  {
+    "code": "going_to_vs_will",
+    "title": "going to (plans) vs will (instant decisions)",
+    "level": "b1",
+    "description": "'going to' for plans already made; 'will' for decisions made at the moment of speaking, offers and promises.",
+    "examples": {
+      "correct": ["I'm going to visit my parents this weekend.", "The phone is ringing. I'll get it!"],
+      "common_errors": [
+        {"wrong": "I will visit my parents this weekend, I bought the tickets.", "right": "I'm going to visit my parents this weekend.", "why": "An existing plan takes 'going to'."}
+      ]
+    }
+  },
+  {
+    "code": "articles_a_the",
+    "title": "a/an vs the",
+    "level": "b1",
+    "description": "'a/an' for something new or one of many; 'the' for something specific or already mentioned.",
+    "examples": {
+      "correct": ["I saw a dog. The dog was very friendly.", "Can you close the door?"],
+      "common_errors": [
+        {"wrong": "I am engineer.", "right": "I am an engineer.", "why": "Turkish has no articles; jobs need 'a/an'."},
+        {"wrong": "The life is beautiful.", "right": "Life is beautiful.", "why": "General ideas take no article."}
+      ]
+    }
+  },
+  {
+    "code": "past_simple_vs_continuous",
+    "title": "was/were + V-ing when + past simple",
+    "level": "b1",
+    "description": "A longer background action interrupted by a shorter one.",
+    "examples": {
+      "correct": ["I was cooking when the lights went out.", "While we were talking, my phone rang."],
+      "common_errors": [
+        {"wrong": "I cooked when the lights were going out.", "right": "I was cooking when the lights went out.", "why": "The background action takes past continuous, the interruption past simple."}
+      ]
+    }
+  },
+  {
+    "code": "suggestions",
+    "title": "Why don't we ... / How about + V-ing / Let's ...",
+    "level": "b1",
+    "description": "Make suggestions.",
+    "examples": {
+      "correct": ["Why don't we order pizza?", "How about going to the beach?"],
+      "common_errors": [
+        {"wrong": "How about go to the beach?", "right": "How about going to the beach?", "why": "'How about' is followed by V-ing."},
+        {"wrong": "Let's to go.", "right": "Let's go.", "why": "'Let's' is followed by the bare verb."}
+      ]
+    }
+  },
+  {
+    "code": "comparatives",
+    "title": "-er than / more ... than / as ... as",
+    "level": "b1",
+    "description": "Compare two things.",
+    "examples": {
+      "correct": ["This flat is bigger than the old one.", "The new job isn't as stressful as I thought."],
+      "common_errors": [
+        {"wrong": "It is more cheap than the other one.", "right": "It is cheaper than the other one.", "why": "Short adjectives take '-er'."},
+        {"wrong": "He is taller from me.", "right": "He is taller than me.", "why": "Turkish '-den' maps to 'than', not 'from'."}
+      ]
+    }
+  }
+]

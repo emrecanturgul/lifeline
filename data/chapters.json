@@ -1,0 +1,156 @@
+[
+  {
+    "order_no": 1,
+    "title": "The New Neighbour",
+    "level": "b1",
+    "situation": "Someone new appears in the learner's everyday living space and starts a conversation.",
+    "target_patterns": ["present_perfect_since_for", "used_to"],
+    "learner_goal": "Introduce yourself and tell your new neighbour a bit about your life here and before.",
+    "characters": [
+      {"role": "new neighbour", "personality": "friendly, curious, a little talkative", "purpose": "asks how long the learner has lived here and what life was like before"}
+    ],
+    "beats": [
+      "The neighbour greets the learner and introduces themselves.",
+      "The neighbour asks how long the learner has lived or worked here.",
+      "The neighbour asks what the learner used to do or where they used to live before.",
+      "The neighbour asks for a small favour or a recommendation about the area.",
+      "The conversation ends with a plan to meet again or a polite goodbye."
+    ],
+    "choice_point": {
+      "after_beat": 2,
+      "prompt": "The neighbour seems lonely and keeps talking. What do you do?",
+      "options": [
+        {"intent": "invite them for tea", "description": "be warm and open", "consequence": "the neighbour becomes a friendly recurring character"},
+        {"intent": "keep it short politely", "description": "say you are busy but kind", "consequence": "the neighbour is a bit disappointed but respects it"},
+        {"intent": "ask them for help with something", "description": "use the chance to get local advice", "consequence": "the neighbour shares useful local tips"}
+      ]
+    },
+    "success_criteria": [
+      "Learner uses present perfect with since/for at least once.",
+      "Learner uses 'used to' to talk about the past at least once."
+    ]
+  },
+  {
+    "order_no": 2,
+    "title": "Something Went Wrong",
+    "level": "b1",
+    "situation": "Something breaks or goes wrong at the learner's home or workplace and they need help from someone they don't know well.",
+    "target_patterns": ["polite_requests", "past_simple_vs_continuous"],
+    "learner_goal": "Explain what happened and politely ask for help.",
+    "characters": [
+      {"role": "helper (technician, building manager or colleague)", "personality": "busy, slightly impatient, but fair", "purpose": "asks what exactly happened and only helps if asked politely"}
+    ],
+    "beats": [
+      "The helper answers and asks what the problem is.",
+      "The helper asks what the learner was doing when the problem started.",
+      "The helper says they are busy and can only come later.",
+      "The learner and helper agree on a solution."
+    ],
+    "choice_point": {
+      "after_beat": 2,
+      "prompt": "The helper says they can't come until tomorrow. How do you react?",
+      "options": [
+        {"intent": "insist politely", "description": "explain why it is urgent", "consequence": "the helper finds a way to come today"},
+        {"intent": "complain", "description": "show you are annoyed", "consequence": "the helper becomes cold and keeps the later time"},
+        {"intent": "make a joke", "description": "lighten the mood", "consequence": "the helper laughs and gives a quick temporary fix"}
+      ]
+    },
+    "success_criteria": [
+      "Learner makes at least one polite request (could you / would you mind).",
+      "Learner describes the incident with past continuous + past simple."
+    ]
+  },
+  {
+    "order_no": 3,
+    "title": "Weekend Plans",
+    "level": "b1",
+    "situation": "A friend or colleague wants to make plans for the weekend with the learner.",
+    "target_patterns": ["going_to_vs_will", "suggestions", "would_rather"],
+    "learner_goal": "Talk about your plans, make suggestions and agree on what to do together.",
+    "characters": [
+      {"role": "friend", "personality": "energetic, has many ideas, not very organised", "purpose": "asks about plans and suggests things the learner might not like"}
+    ],
+    "beats": [
+      "The friend asks what the learner is going to do this weekend.",
+      "The friend suggests an activity.",
+      "The friend's plan has a problem (weather, money, time) and they ask for another idea.",
+      "They decide what to do and who will do what."
+    ],
+    "choice_point": {
+      "after_beat": 1,
+      "prompt": "The friend suggests something you don't really want to do. What do you do?",
+      "options": [
+        {"intent": "say what you'd rather do", "description": "state your preference", "consequence": "the friend negotiates and you find a middle way"},
+        {"intent": "go along with it", "description": "accept to keep the friend happy", "consequence": "the plan goes ahead and something funny happens"},
+        {"intent": "suggest something completely different", "description": "take the lead", "consequence": "the friend loves your idea and asks you to organise it"}
+      ]
+    },
+    "success_criteria": [
+      "Learner uses 'going to' for a plan and 'will' for an instant decision.",
+      "Learner makes a suggestion (why don't we / how about / let's).",
+      "Learner expresses a preference with 'I'd rather'."
+    ]
+  },
+  {
+    "order_no": 4,
+    "title": "A Different Opinion",
+    "level": "b1",
+    "situation": "Someone the learner works or studies with has a strong opinion about how to do something, and the learner partly disagrees.",
+    "target_patterns": ["agree_disagree", "comparatives", "make_vs_do"],
+    "learner_goal": "Share your opinion, agree or disagree politely and compare two options.",
+    "characters": [
+      {"role": "colleague or classmate", "personality": "confident, a bit stubborn, respects good arguments", "purpose": "pushes their idea and asks the learner to compare it with another option"}
+    ],
+    "beats": [
+      "The colleague presents their idea with confidence.",
+      "The colleague asks if the learner agrees.",
+      "The colleague asks the learner to compare their idea with another option.",
+      "They need to make a decision together."
+    ],
+    "choice_point": {
+      "after_beat": 1,
+      "prompt": "The colleague's idea has a problem. How do you respond?",
+      "options": [
+        {"intent": "disagree politely with a reason", "description": "see their point but disagree", "consequence": "the colleague respects you and asks for your idea"},
+        {"intent": "agree to avoid conflict", "description": "keep the peace", "consequence": "the plan fails later and the colleague asks why you didn't say anything"},
+        {"intent": "propose a compromise", "description": "mix both ideas", "consequence": "you make a decision together and the colleague trusts you more"}
+      ]
+    },
+    "success_criteria": [
+      "Learner agrees or disagrees without 'I am agree'.",
+      "Learner compares two options using a comparative.",
+      "Learner uses 'make' or 'do' correctly at least once."
+    ]
+  },
+  {
+    "order_no": 5,
+    "title": "A Big Decision",
+    "level": "b1",
+    "situation": "The learner faces an important choice (a new opportunity, a move, a change) and talks it through with someone they trust.",
+    "target_patterns": ["first_conditional", "second_conditional", "articles_a_the"],
+    "learner_goal": "Talk about possible results of your choices, real and imaginary, and decide.",
+    "characters": [
+      {"role": "trusted friend or family member", "personality": "calm, wise, asks 'what if' questions", "purpose": "makes the learner imagine different outcomes"}
+    ],
+    "beats": [
+      "The learner explains the opportunity or decision.",
+      "The friend asks what will happen if the learner accepts.",
+      "The friend asks what the learner would do if there were no risks.",
+      "The learner makes a decision."
+    ],
+    "choice_point": {
+      "after_beat": 2,
+      "prompt": "Time to decide. What do you do?",
+      "options": [
+        {"intent": "take the risk", "description": "say yes to the change", "consequence": "the next chapters bring a new place and new people"},
+        {"intent": "stay safe", "description": "say no for now", "consequence": "the friend supports you and a smaller opportunity appears"},
+        {"intent": "ask for more time", "description": "delay the decision", "consequence": "a deadline appears that forces a choice soon"}
+      ]
+    },
+    "success_criteria": [
+      "Learner uses the first conditional for a real possibility.",
+      "Learner uses the second conditional for an imaginary situation.",
+      "Learner uses a/an or the correctly when introducing the opportunity."
+    ]
+  }
+]

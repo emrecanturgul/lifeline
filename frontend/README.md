@@ -11,3 +11,5 @@ cd frontend && npm install && npm run dev   # http://localhost:3000
 ```
 
 `BACKEND_URL` overrides the backend address (default `http://127.0.0.1:8000`).
+
+Deployed on Vercel (project `lifeline-web`, root directory `frontend`). Every push to `main` that touches `frontend/` redeploys it.

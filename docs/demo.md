@@ -4,7 +4,7 @@
 - site: https://lifeline-web-beryl.vercel.app (erişim kodu: `.env.deploy` içindeki `DEMO_ACCESS_CODE`)
 - api: https://lifeline-api.vercel.app (`/health` açık, diğer her şey kod ister)
 - canlıda bütçe sınırı $1 (db'deki mesaj maliyetlerinin toplamı), model haiku 5.5.
-- yeniden deploy: kök dizinde `npx vercel deploy --prod` (api), `frontend/` içinde aynısı (site).
+- deploy otomatik: `main`'e her push vercel'de yeniden deploy eder. site sadece `frontend/` değişince, api sadece backend değişince build alır.
 
 ## hazırlık (sunumdan önce, yerelde göstereceksen)
 1. `.env` içinde `LLM_PROVIDER=anthropic` ve `LLM_FORCE_CHEAP=true` olsun (haiku 5.5: kaliteli ve çok ucuz). geliştirmede ücretsiz yerel model: `LLM_PROVIDER=ollama`.

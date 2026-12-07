@@ -6,7 +6,7 @@ import httpx
 import pytest
 from pydantic import BaseModel
 
-from app.ai.llm.budget import Budget, LLMBudgetError
+from app.ai.llm.budget import FileBudget, LLMBudgetError, check
 from app.ai.llm.ollama_gateway import OllamaGateway
 from app.ai.llm.types import LLMError
 from app.core.config import get_settings
@@ -19,14 +19,14 @@ class Answer(BaseModel):
 
 
 async def test_budget_records_and_blocks(tmp_path: Path) -> None:
-    budget = Budget(tmp_path / "spend.json", Decimal("0.01"))
-    budget.check()
-    assert await budget.record(Decimal("0.006")) == Decimal("0.006")
-    budget.check()  # still under the cap
+    budget = FileBudget(tmp_path / "spend.json", Decimal("0.01"))
+    await check(budget)
+    await budget.record(Decimal("0.006"))
+    await check(budget)  # still under the cap
     await budget.record(Decimal("0.005"))
-    assert budget.spent() == Decimal("0.011")
+    assert await budget.spent() == Decimal("0.011")
     with pytest.raises(LLMBudgetError, match="budget used up"):
-        budget.check()
+        await check(budget)
 
 
 def ollama(handler) -> OllamaGateway:  # noqa: ANN001

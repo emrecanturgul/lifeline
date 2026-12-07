@@ -1,0 +1,14 @@
+# never upload secrets or local state
+.env
+.env.*
+!.env.example
+.llm_spend.json
+ROADMAP.md
+CLAUDE.md
+.claude/
+# not part of the api deployment
+frontend/
+.venv/
+**/__pycache__/
+.pytest_cache/
+.ruff_cache/

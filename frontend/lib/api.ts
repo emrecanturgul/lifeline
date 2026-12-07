@@ -81,10 +81,17 @@ export class ApiError extends Error {
   }
 }
 
+export const ACCESS_KEY = "lifeline.access";
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const code = typeof window === "undefined" ? null : localStorage.getItem(ACCESS_KEY);
   const res = await fetch(`/api${path}`, {
     ...init,
-    headers: { "Content-Type": "application/json", ...init?.headers },
+    headers: {
+      "Content-Type": "application/json",
+      ...(code ? { "x-access-code": code } : {}),
+      ...init?.headers,
+    },
   });
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));

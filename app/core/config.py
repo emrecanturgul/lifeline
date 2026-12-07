@@ -31,6 +31,9 @@ class Settings(BaseSettings):
     # hard cap for paid calls, tracked in a local ledger across runs (keep money for the demo)
     llm_budget_usd: Decimal = Decimal("2.00")
     llm_spend_file: str = ".llm_spend.json"
+    llm_budget_source: Literal["file", "db"] = "file"  # db on serverless (no local disk)
+    # when set, every api call (except / and /health) needs header x-access-code
+    demo_access_code: SecretStr | None = None
     # local model via ollama (free; quality is lower than claude)
     ollama_url: str = "http://127.0.0.1:11434"
     ollama_model: str = "llama3"

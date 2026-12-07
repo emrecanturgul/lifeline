@@ -101,3 +101,8 @@ class SceneRead(BaseModel):
     choice: ChoiceRead | None = Field(description="set while the learner must choose")
     feedback: SceneFeedback | None
     total_cost_usd: Decimal
+
+
+class ProgressRead(BaseModel):
+    finished_chapter_ids: list[int]
+    active_scene_id: uuid.UUID | None

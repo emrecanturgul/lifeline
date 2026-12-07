@@ -24,6 +24,7 @@ from app.schemas.story import (
     DressedChoice,
     DressedScene,
     MessageRead,
+    ProgressRead,
     SceneRead,
     SceneState,
 )
@@ -345,4 +346,12 @@ async def get_scene(session: AsyncSession, scene_id: uuid.UUID) -> SceneRead:
         choice=choice,
         feedback=state.feedback,
         total_cost_usd=await story_repo.scene_cost(session, scene.id),
+    )
+
+
+async def get_progress(session: AsyncSession, profile_id: uuid.UUID) -> ProgressRead:
+    await profile_service.get_profile(session, profile_id)  # 404 for unknown learners
+    return ProgressRead(
+        finished_chapter_ids=sorted(await story_repo.finished_chapter_ids(session, profile_id)),
+        active_scene_id=await story_repo.active_scene_id(session, profile_id),
     )

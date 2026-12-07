@@ -6,30 +6,41 @@ import { api, type Chapter, type Mastery, type Profile, type Scene } from "@/lib
 
 export function Home({
   profile,
-  finished,
   onPlay,
   onReset,
 }: {
   profile: Profile;
-  finished: number[];
   onPlay: (scene: Scene) => void;
   onReset: () => void;
 }) {
   const [chapters, setChapters] = useState<Chapter[]>([]);
   const [mastery, setMastery] = useState<Mastery[]>([]);
+  const [finished, setFinished] = useState<number[]>([]);
+  const [activeScene, setActiveScene] = useState<string | null>(null);
   const [starting, setStarting] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    Promise.all([api.chapters(), api.mastery(profile.id)])
-      .then(([c, m]) => {
+    Promise.all([api.chapters(), api.mastery(profile.id), api.progress(profile.id)])
+      .then(([c, m, p]) => {
         setChapters(c);
         setMastery(m);
+        setFinished(p.finished_chapter_ids);
+        setActiveScene(p.active_scene_id);
       })
       .catch((e: Error) => setError(`hikâye yüklenemedi: ${e.message}. sunucu çalışıyor mu?`));
   }, [profile.id]);
 
   const next = chapters.find((c) => !finished.includes(c.id));
+
+  async function resume(sceneId: string) {
+    setError(null);
+    try {
+      onPlay(await api.getScene(sceneId));
+    } catch (e) {
+      setError(e instanceof Error ? `sahne açılamadı: ${e.message}` : "sahne açılamadı");
+    }
+  }
 
   async function start(chapter: Chapter) {
     setStarting(chapter.id);
@@ -50,6 +61,14 @@ export function Home({
           {profile.display_name}, {profile.city}. {profile.occupation}.
         </p>
         {error && <p role="alert" className="mt-6 text-plum">{error}</p>}
+        {activeScene && (
+          <button
+            onClick={() => resume(activeScene)}
+            className="mt-6 rounded-md bg-lamp px-5 py-3 font-semibold text-ink"
+          >
+            yarım kalan sahneye dön
+          </button>
+        )}
 
         <ol className="mt-10 space-y-1 border-l-2 border-line pl-6">
           {chapters.map((c) => {

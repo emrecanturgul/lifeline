@@ -65,3 +65,14 @@ async def finished_chapter_ids(session: AsyncSession, profile_id: uuid.UUID) -> 
         select(Scene.chapter_id).where(Scene.profile_id == profile_id, Scene.status == "finished")
     )
     return set(result.scalars())
+
+
+async def active_scene_id(session: AsyncSession, profile_id: uuid.UUID) -> uuid.UUID | None:
+    """The most recent unfinished scene of a learner, if any."""
+    result = await session.execute(
+        select(Scene.id)
+        .where(Scene.profile_id == profile_id, Scene.status == "active")
+        .order_by(Scene.started_at.desc())
+        .limit(1)
+    )
+    return result.scalar_one_or_none()

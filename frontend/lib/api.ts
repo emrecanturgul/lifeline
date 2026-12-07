@@ -59,6 +59,11 @@ export type Mastery = {
   correct: number;
 };
 
+export type Progress = {
+  finished_chapter_ids: number[];
+  active_scene_id: string | null;
+};
+
 export class ApiError extends Error {
   constructor(
     public status: number,
@@ -88,6 +93,7 @@ export const api = {
   createProfile: (data: ProfileInput) => post<Profile>("/profiles", data),
   getProfile: (id: string) => request<Profile>(`/profiles/${id}`),
   chapters: () => request<Chapter[]>("/chapters"),
+  progress: (profileId: string) => request<Progress>(`/profiles/${profileId}/progress`),
   mastery: (profileId: string) => request<Mastery[]>(`/profiles/${profileId}/mastery`),
   startScene: (profileId: string, chapterId: number) =>
     post<Scene>("/scenes", { profile_id: profileId, chapter_id: chapterId }),

@@ -7,7 +7,14 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.ai.llm import LLMGateway, get_llm
 from app.core.db import get_session
 from app.schemas.analysis import MasteryRead
-from app.schemas.story import ChapterRead, ChoiceIn, LearnerMessageIn, SceneCreate, SceneRead
+from app.schemas.story import (
+    ChapterRead,
+    ChoiceIn,
+    LearnerMessageIn,
+    ProgressRead,
+    SceneCreate,
+    SceneRead,
+)
 from app.services import analysis as analysis_service
 from app.services import story as story_service
 
@@ -47,3 +54,8 @@ async def make_choice(scene_id: uuid.UUID, data: ChoiceIn, session: Session, llm
 @router.get("/profiles/{profile_id}/mastery")
 async def get_mastery(profile_id: uuid.UUID, session: Session) -> list[MasteryRead]:
     return await analysis_service.get_mastery(session, profile_id)
+
+
+@router.get("/profiles/{profile_id}/progress")
+async def get_progress(profile_id: uuid.UUID, session: Session) -> ProgressRead:
+    return await story_service.get_progress(session, profile_id)

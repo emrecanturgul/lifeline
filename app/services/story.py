@@ -44,6 +44,9 @@ from app.services.scene_flow import apply_choice, apply_turn
 
 logger = logging.getLogger(__name__)
 
+# v2: explicit "who is who" rules (v1 mixed up roles after the invite choice)
+CHARACTER_PROMPT_VERSION = 2
+
 
 # ---------- chapters ----------
 
@@ -195,7 +198,9 @@ def _history(messages: list[Message]) -> list[ChatMessage]:
         if m.role == "character":
             history.append({"role": "assistant", "content": m.content})
         elif m.role == "narrator":
-            history.append({"role": "user", "content": f"[{m.content}]"})
+            # narrator notes speak to the learner; label them so "you" is not read as the character
+            note = f"[scene note for the learner: {m.content}]"
+            history.append({"role": "user", "content": note})
         else:
             history.append({"role": "user", "content": m.content})
     return history
@@ -213,18 +218,24 @@ def _character_system(
     beats = dressed.beats if len(dressed.beats) == len(skeleton.beats) else skeleton.beats
     i = state.beat_index
     next_beat = beats[i + 1] if i + 1 < len(beats) else "(this is the last beat; end warmly)"
+    main = dressed.characters[0]
     if state.choice_made:
         option = next(o for o in skeleton.choice_point.options if o.intent == state.choice_made)
+        label = next(
+            (c.label for c in dressed.choice_options if c.intent == option.intent), option.intent
+        )
         choice_context = (
-            f"- the learner chose to: {option.intent}. story consequence: {option.consequence}"
+            f'- the learner ({profile.display_name}) chose: "{label}". this is an action by the '
+            f"learner, aimed at you ({main.name}); react to it as the receiver, do not do it "
+            f"yourself. story consequence: {option.consequence}"
         )
     else:
         choice_context = f"- a choice is coming soon: {dressed.choice_prompt}"
-    main = dressed.characters[0]
     return load_prompt(
         "character",
-        1,
+        CHARACTER_PROMPT_VERSION,
         character_name=main.name,
+        learner_name=profile.display_name,
         character_role=main.role,
         character_personality=main.personality,
         character_relationship=main.relationship_to_learner,

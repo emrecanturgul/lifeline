@@ -3,7 +3,12 @@ import pytest
 from app.ai.llm.fake import fake_analysis
 from app.schemas.story import CharacterTurn, SceneState
 from app.services.curriculum import load_curriculum
-from app.services.scene_flow import MAX_TURNS, apply_choice, apply_turn, mastery_score
+from app.services.scene_flow import (
+    MAX_TURNS_PER_BEAT,
+    apply_choice,
+    apply_turn,
+    mastery_score,
+)
 
 _, CHAPTERS = load_curriculum()
 SKELETON = CHAPTERS[0]  # 5 beats, choice after beat 2
@@ -42,12 +47,26 @@ def test_full_scene_finishes_after_choice_and_last_beat() -> None:
     assert state.finished
 
 
-def test_turn_limit_always_ends_the_scene() -> None:
-    state = play(SceneState(), *[STAY] * MAX_TURNS)
-    assert state.awaiting_choice
+def test_stalling_model_still_reaches_choice_and_end() -> None:
+    """a model that never says advance_beat (seen with llama3) must not freeze the story."""
+    state = SceneState()
+    turns = 0
+    while not state.awaiting_choice:
+        state = play(state, STAY)
+        turns += 1
+        assert turns <= (SKELETON.choice_point.after_beat + 1) * MAX_TURNS_PER_BEAT
     state = apply_choice(state, SKELETON, SKELETON.choice_point.options[1].intent)
+    while not state.finished:
+        state = play(state, STAY)
+        turns += 1
+        assert turns <= len(SKELETON.beats) * MAX_TURNS_PER_BEAT + 1
+
+
+def test_a_beat_lasts_at_most_the_pacing_limit() -> None:
+    state = play(SceneState(), *[STAY] * (MAX_TURNS_PER_BEAT - 1))
+    assert state.beat_index == 0
     state = play(state, STAY)
-    assert state.finished
+    assert state.beat_index == 1 and state.turns_in_beat == 0
 
 
 def test_invalid_choices_are_rejected() -> None:

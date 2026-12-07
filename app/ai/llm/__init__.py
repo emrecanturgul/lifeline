@@ -13,6 +13,10 @@ def get_llm() -> LLMGateway:
         from app.ai.llm.fake import FakeGateway
 
         return FakeGateway()
+    if settings.llm_provider == "ollama":
+        from app.ai.llm.ollama_gateway import OllamaGateway
+
+        return OllamaGateway(settings)
     return AnthropicGateway(settings)
 
 

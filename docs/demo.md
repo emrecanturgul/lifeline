@@ -1,7 +1,7 @@
 # demo akışı (5 dakika)
 
 ## hazırlık (sunumdan önce)
-1. `.env` içinde `LLM_PROVIDER=anthropic` ve `LLM_FORCE_CHEAP=false` olsun (kalite için güçlü model). anahtar yoksa `LLM_PROVIDER=fake`.
+1. `.env` içinde `LLM_PROVIDER=anthropic` ve `LLM_FORCE_CHEAP=true` olsun (haiku 5.5: kaliteli ve çok ucuz). geliştirmede ücretsiz yerel model: `LLM_PROVIDER=ollama`.
    sunumdan önce bir kez: `uv run python -m app.scripts.verify_demo --yes` (smoke + örnek sahne + eval, tek rapor).
 2. terminal 1: `uv run fastapi dev`
 3. terminal 2: `cd frontend && npm run dev`
@@ -34,10 +34,19 @@
 - mimari: router → service → repository. bütün llm çağrıları tek bir gateway'den geçiyor.
 - karakter cevabı ve analiz paralel çalışıyor, analiz öğrenciyi bekletmiyor.
 - her mesajın token sayısı ve maliyeti db'de. sahne maliyeti ekranın sağ üstünde.
-- eval: `uv run python -m evals.run_evals`. regex taban çizgisi ile llm analizörünün skorlarını karşılaştır.
+- eval: `uv run python -m evals.run_evals`. aynı 20 cümlede üç analizörün sonucu:
+
+  | | regex | llama3 (yerel) | claude haiku 5.5 |
+  |---|---|---|---|
+  | kalıp recall | %89.5 | %47.4 | %89.5 |
+  | doğru/yanlış ayırma | %82.4 | %55.6 | %100 |
+  | hata tipi recall | %72.7 | %36.4 | %90.9 |
+
+  "eval olmasa yerel modelin regex'ten bile kötü olduğunu bilemezdik."
+- dayanıklılık: llama3 hikâyeyi hiç ilerletmedi; durum makinesine "bir adım en fazla 2 tur" kuralı eklendi, artık her model bölümü bitiriyor.
 - ci: her push'ta ruff, pytest ve frontend build çalışıyor.
 
 ## olası sorular
 - **neden kendi api'n var, supabase'in otomatik api'si yok?** llm, paralel çağrı ve iş mantığı postgrest'te yapılamaz. ayrıca güvenlik tek katmanda kalıyor.
-- **maliyet ne kadar?** her sahnenin gerçek maliyeti ekranın sağ üstünde canlı görünüyor. (henüz gerçek api ile ölçülmedi; ilk gerçek çalıştırmada buraya yaz.)
+- **maliyet ne kadar?** claude haiku 5.5 ile bir sahne ~$0.0035 (2026-12-07 ölçümü). ekranın sağ üstünde canlı görünüyor. ücretli çağrılarda $2'lık sert bir bütçe sınırı var.
 - **halüsinasyon / kalite?** structured output + pydantic doğrulama + eval seti. llm-as-judge sonraki fazda.

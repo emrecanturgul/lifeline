@@ -1,5 +1,8 @@
+import tempfile
+import uuid
 from dataclasses import dataclass, field
 from decimal import Decimal
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -60,7 +63,9 @@ class Answer(BaseModel):
 
 
 def settings(**overrides: Any) -> Settings:
-    return get_settings().model_copy(update=overrides)
+    # never touch the real spend ledger from tests
+    ledger = Path(tempfile.gettempdir()) / f"lifeline-test-spend-{uuid.uuid4().hex}.json"
+    return get_settings().model_copy(update={"llm_spend_file": str(ledger), **overrides})
 
 
 def test_cost_is_computed_per_million_tokens() -> None:

@@ -1,3 +1,4 @@
+from decimal import Decimal
 from functools import lru_cache
 from typing import Literal
 from urllib.parse import urlparse
@@ -26,7 +27,13 @@ class Settings(BaseSettings):
 
     # llm (key optional so the app boots without it; calls fail clearly until it is set)
     anthropic_api_key: SecretStr | None = None
-    llm_provider: Literal["anthropic", "fake"] = "anthropic"  # fake = offline, no key needed
+    llm_provider: Literal["anthropic", "ollama", "fake"] = "anthropic"  # ollama/fake cost $0
+    # hard cap for paid calls, tracked in a local ledger across runs (keep money for the demo)
+    llm_budget_usd: Decimal = Decimal("2.00")
+    llm_spend_file: str = ".llm_spend.json"
+    # local model via ollama (free; quality is lower than claude)
+    ollama_url: str = "http://127.0.0.1:11434"
+    ollama_model: str = "llama3"
     llm_model_strong: str = "claude-opus-5-5"  # story, dressing, feedback
     llm_model_cheap: str = "claude-haiku-5-5"  # analysis, judging
     llm_force_cheap: bool = True  # dev cost guard: route every task to the cheap model

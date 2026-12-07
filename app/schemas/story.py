@@ -43,6 +43,7 @@ class CharacterTurn(BaseModel):
 
 class SceneState(BaseModel):
     beat_index: int = 0
+    turns_in_beat: int = 0
     turns: int = 0
     awaiting_choice: bool = False
     choice_made: str | None = None

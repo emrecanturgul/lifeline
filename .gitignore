@@ -35,3 +35,6 @@ Thumbs.db
 
 # --- claude code yerel ayarları ---
 .claude/settings.local.json
+
+# local llm spend ledger (budget guard)
+.llm_spend.json

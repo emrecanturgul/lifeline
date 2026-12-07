@@ -1,10 +1,12 @@
 import logging
 import time
+from pathlib import Path
 from typing import Any
 
 import anthropic
 from pydantic import BaseModel
 
+from app.ai.llm.budget import Budget
 from app.ai.llm.pricing import cost_usd
 from app.ai.llm.routing import model_for
 from app.ai.llm.types import (
@@ -26,8 +28,11 @@ FALLBACK_BETA = "server-side-fallback-2026-07-01"
 
 
 class AnthropicGateway:
-    def __init__(self, settings: Settings, client: Any | None = None) -> None:
+    def __init__(
+        self, settings: Settings, client: Any | None = None, budget: Budget | None = None
+    ) -> None:
         self._settings = settings
+        self._budget = budget or Budget(Path(settings.llm_spend_file), settings.llm_budget_usd)
         key = settings.anthropic_api_key.get_secret_value() if settings.anthropic_api_key else None
         self._client = client or anthropic.AsyncAnthropic(
             api_key=key, timeout=settings.llm_timeout_s, max_retries=settings.llm_max_retries
@@ -87,6 +92,7 @@ class AnthropicGateway:
         if model in FALLBACK_MODELS:
             # on a policy refusal the api re-runs the request on a fallback model itself
             kwargs |= {"betas": [FALLBACK_BETA], "fallbacks": "default"}
+        self._budget.check()  # refuse before spending anything once the cap is reached
         try:
             response = await method(**kwargs)
         except TypeError as e:
@@ -97,6 +103,8 @@ class AnthropicGateway:
             raise LLMError(f"cannot reach anthropic: {e}") from e
         except anthropic.APIStatusError as e:
             raise LLMError(f"anthropic error {e.status_code}: {e.message}") from e
+        usage = response.usage
+        await self._budget.record(cost_usd(response.model, usage.input_tokens, usage.output_tokens))
         if response.stop_reason == "refusal":
             raise LLMRefusalError(f"model refused (model={response.model})")
         return response

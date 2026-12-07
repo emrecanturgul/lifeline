@@ -23,8 +23,13 @@ class Settings(BaseSettings):
     supabase_db_port: int = 5432
     supabase_db_name: str = "postgres"
 
-    # llm (optional until the llm gateway exists)
+    # llm (key optional so the app boots without it; calls fail clearly until it is set)
     anthropic_api_key: SecretStr | None = None
+    llm_model_strong: str = "claude-opus-5-5"  # story, dressing, feedback
+    llm_model_cheap: str = "claude-haiku-5-5"  # analysis, judging
+    llm_force_cheap: bool = True  # dev cost guard: route every task to the cheap model
+    llm_timeout_s: float = 60.0
+    llm_max_retries: int = 2
 
     # observability (optional, deferred)
     langfuse_public_key: str | None = None

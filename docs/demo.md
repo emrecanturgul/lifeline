@@ -1,6 +1,12 @@
 # demo akışı (5 dakika)
 
-## hazırlık (sunumdan önce)
+## canlı adres
+- site: https://lifeline-web-beryl.vercel.app (erişim kodu: `.env.deploy` içindeki `DEMO_ACCESS_CODE`)
+- api: https://lifeline-api.vercel.app (`/health` açık, diğer her şey kod ister)
+- canlıda bütçe sınırı $1 (db'deki mesaj maliyetlerinin toplamı), model haiku 5.5.
+- yeniden deploy: kök dizinde `npx vercel deploy --prod` (api), `frontend/` içinde aynısı (site).
+
+## hazırlık (sunumdan önce, yerelde göstereceksen)
 1. `.env` içinde `LLM_PROVIDER=anthropic` ve `LLM_FORCE_CHEAP=true` olsun (haiku 5.5: kaliteli ve çok ucuz). geliştirmede ücretsiz yerel model: `LLM_PROVIDER=ollama`.
    sunumdan önce bir kez: `uv run python -m app.scripts.verify_demo --yes` (smoke + örnek sahne + eval, tek rapor).
 2. terminal 1: `uv run fastapi dev`

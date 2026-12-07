@@ -1,4 +1,5 @@
 from functools import lru_cache
+from typing import Literal
 from urllib.parse import urlparse
 
 from pydantic import SecretStr
@@ -25,6 +26,7 @@ class Settings(BaseSettings):
 
     # llm (key optional so the app boots without it; calls fail clearly until it is set)
     anthropic_api_key: SecretStr | None = None
+    llm_provider: Literal["anthropic", "fake"] = "anthropic"  # fake = offline, no key needed
     llm_model_strong: str = "claude-opus-5-5"  # story, dressing, feedback
     llm_model_cheap: str = "claude-haiku-5-5"  # analysis, judging
     llm_force_cheap: bool = True  # dev cost guard: route every task to the cheap model

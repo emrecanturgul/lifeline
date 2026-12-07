@@ -1,9 +1,24 @@
 from typing import Any
 
+from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.curriculum import Chapter, Pattern
+
+
+async def list_chapters(session: AsyncSession) -> list[Chapter]:
+    result = await session.execute(select(Chapter).order_by(Chapter.order_no))
+    return list(result.scalars())
+
+
+async def get_chapter(session: AsyncSession, chapter_id: int) -> Chapter | None:
+    return await session.get(Chapter, chapter_id)
+
+
+async def all_patterns(session: AsyncSession) -> list[Pattern]:
+    result = await session.execute(select(Pattern).order_by(Pattern.id))
+    return list(result.scalars())
 
 
 async def upsert_patterns(session: AsyncSession, rows: list[dict[str, Any]]) -> dict[str, int]:

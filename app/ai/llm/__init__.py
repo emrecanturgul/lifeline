@@ -8,7 +8,12 @@ from app.core.config import get_settings
 @lru_cache
 def get_llm() -> LLMGateway:
     """FastAPI dependency / service entry point for the llm gateway."""
-    return AnthropicGateway(get_settings())
+    settings = get_settings()
+    if settings.llm_provider == "fake":
+        from app.ai.llm.fake import FakeGateway
+
+        return FakeGateway()
+    return AnthropicGateway(settings)
 
 
 __all__ = ["LLMGateway", "get_llm"]

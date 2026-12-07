@@ -1,0 +1,348 @@
+import asyncio
+import json
+import logging
+import uuid
+from datetime import UTC, datetime
+
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.ai.llm import LLMGateway
+from app.ai.llm.types import ChatMessage, LLMStructured
+from app.ai.prompts.loader import load_prompt
+from app.core.errors import ConflictError, NotFoundError
+from app.models.curriculum import Chapter, Pattern
+from app.models.profile import Profile
+from app.models.story import Message, Scene
+from app.repositories import curriculum as curriculum_repo
+from app.repositories import story as story_repo
+from app.schemas.analysis import AnalysisOut
+from app.schemas.curriculum import ChapterSkeleton
+from app.schemas.story import (
+    ChapterRead,
+    CharacterTurn,
+    ChoiceRead,
+    DressedChoice,
+    DressedScene,
+    MessageRead,
+    SceneRead,
+    SceneState,
+)
+from app.services import analysis as analysis_service
+from app.services import profile as profile_service
+from app.services.scene_flow import apply_choice, apply_turn
+
+logger = logging.getLogger(__name__)
+
+
+# ---------- chapters ----------
+
+
+def chapter_read(chapter: Chapter) -> ChapterRead:
+    skeleton = ChapterSkeleton.model_validate(chapter.skeleton)
+    return ChapterRead(
+        id=chapter.id,
+        order_no=chapter.order_no,
+        title=chapter.title,
+        situation=chapter.situation,
+        target_patterns=skeleton.target_patterns,
+    )
+
+
+async def list_chapters(session: AsyncSession) -> list[ChapterRead]:
+    return [chapter_read(c) for c in await curriculum_repo.list_chapters(session)]
+
+
+async def _pick_chapter(
+    session: AsyncSession, profile_id: uuid.UUID, chapter_id: int | None
+) -> Chapter:
+    if chapter_id is not None:
+        chapter = await curriculum_repo.get_chapter(session, chapter_id)
+        if chapter is None:
+            raise NotFoundError("chapter", chapter_id)
+        return chapter
+    done = await story_repo.finished_chapter_ids(session, profile_id)
+    chapters = await curriculum_repo.list_chapters(session)
+    remaining = [c for c in chapters if c.id not in done]
+    if not remaining:
+        raise ConflictError("all chapters are finished")
+    return remaining[0]
+
+
+# ---------- dressing (d8) ----------
+
+
+def _profile_text(profile: Profile) -> str:
+    return json.dumps(
+        {
+            "name": profile.display_name,
+            "city": profile.city,
+            "occupation": profile.occupation,
+            "living_situation": profile.living_situation,
+            "interests": profile.interests,
+            "goal": profile.goal,
+            "level": profile.level,
+        },
+        ensure_ascii=False,
+    )
+
+
+def _target_patterns(skeleton: ChapterSkeleton, patterns: list[Pattern]) -> list[Pattern]:
+    by_code = {p.code: p for p in patterns}
+    return [by_code[c] for c in skeleton.target_patterns if c in by_code]
+
+
+def _patterns_text(patterns: list[Pattern]) -> str:
+    return "\n".join(f'- {p.title}: e.g. "{p.examples["correct"][0]}"' for p in patterns)
+
+
+def _fix_choices(dressed: DressedScene, skeleton: ChapterSkeleton) -> DressedScene:
+    """Quality gate: the dressed options must map 1:1 to the skeleton intents."""
+    options = skeleton.choice_point.options
+    labels = [o.label for o in dressed.choice_options]
+    fixed = [
+        DressedChoice(intent=o.intent, label=labels[i] if i < len(labels) else o.description)
+        for i, o in enumerate(options)
+    ]
+    return dressed.model_copy(update={"choice_options": fixed})
+
+
+async def dress_chapter(
+    llm: LLMGateway, profile: Profile, skeleton: ChapterSkeleton, patterns: list[Pattern]
+) -> LLMStructured[DressedScene]:
+    system = load_prompt(
+        "dressing",
+        1,
+        profile=_profile_text(profile),
+        skeleton=skeleton.model_dump_json(indent=2),
+        patterns=_patterns_text(_target_patterns(skeleton, patterns)),
+    )
+    result = await llm.structured(
+        "dressing", system, [{"role": "user", "content": "Dress this chapter."}], DressedScene
+    )
+    return LLMStructured(data=_fix_choices(result.data, skeleton), usage=result.usage)
+
+
+async def start_scene(
+    session: AsyncSession, llm: LLMGateway, profile_id: uuid.UUID, chapter_id: int | None
+) -> SceneRead:
+    profile = await profile_service.get_profile(session, profile_id)
+    chapter = await _pick_chapter(session, profile_id, chapter_id)
+    skeleton = ChapterSkeleton.model_validate(chapter.skeleton)
+    patterns = await analysis_service.load_patterns(session)
+
+    dressed = await dress_chapter(llm, profile, skeleton, patterns)
+
+    scene = await story_repo.create_scene(
+        session,
+        profile_id=profile.id,
+        chapter_id=chapter.id,
+        dressed_scene=dressed.data.model_dump(mode="json"),
+        state=SceneState().model_dump(mode="json"),
+    )
+    await story_repo.add_message(session, scene.id, "narrator", dressed.data.setting, dressed.usage)
+    await story_repo.add_message(session, scene.id, "character", dressed.data.opening_line)
+    await session.commit()
+    return await get_scene(session, scene.id)
+
+
+# ---------- conversation (d9) ----------
+
+
+def _history(messages: list[Message]) -> list[ChatMessage]:
+    """learner -> user, character -> assistant, narrator -> bracketed user note.
+
+    Always ends on a user turn (newer models reject assistant prefill).
+    """
+    history: list[ChatMessage] = []
+    for m in messages:
+        if m.role == "character":
+            history.append({"role": "assistant", "content": m.content})
+        elif m.role == "narrator":
+            history.append({"role": "user", "content": f"[{m.content}]"})
+        else:
+            history.append({"role": "user", "content": m.content})
+    return history
+
+
+def _character_system(
+    dressed: DressedScene,
+    skeleton: ChapterSkeleton,
+    state: SceneState,
+    profile: Profile,
+    patterns: list[Pattern],
+) -> str:
+    beats = dressed.beats if len(dressed.beats) == len(skeleton.beats) else skeleton.beats
+    i = state.beat_index
+    next_beat = beats[i + 1] if i + 1 < len(beats) else "(this is the last beat; end warmly)"
+    if state.choice_made:
+        option = next(o for o in skeleton.choice_point.options if o.intent == state.choice_made)
+        choice_context = (
+            f"- the learner chose to: {option.intent}. story consequence: {option.consequence}"
+        )
+    else:
+        choice_context = f"- a choice is coming soon: {dressed.choice_prompt}"
+    main = dressed.characters[0]
+    return load_prompt(
+        "character",
+        1,
+        character_name=main.name,
+        character_role=main.role,
+        character_personality=main.personality,
+        character_relationship=main.relationship_to_learner,
+        setting=dressed.setting,
+        learner=_profile_text(profile),
+        current_beat=beats[i],
+        next_beat=next_beat,
+        choice_context=choice_context,
+        patterns=_patterns_text(_target_patterns(skeleton, patterns)),
+    )
+
+
+async def _load(session: AsyncSession, scene_id: uuid.UUID) -> tuple[Scene, Chapter, Profile]:
+    scene = await story_repo.get_scene(session, scene_id)
+    if scene is None:
+        raise NotFoundError("scene", scene_id)
+    chapter = await curriculum_repo.get_chapter(session, scene.chapter_id)
+    profile = await profile_service.get_profile(session, scene.profile_id)
+    assert chapter is not None
+    return scene, chapter, profile
+
+
+async def _character_turn(
+    llm: LLMGateway, system: str, messages: list[Message]
+) -> LLMStructured[CharacterTurn]:
+    return await llm.structured("character", system, _history(messages), CharacterTurn)
+
+
+async def _finish_if_done(
+    session: AsyncSession,
+    llm: LLMGateway,
+    scene: Scene,
+    skeleton: ChapterSkeleton,
+    state: SceneState,
+) -> SceneState:
+    if not state.finished:
+        return state
+    messages = await story_repo.list_messages(session, scene.id)
+    learner_lines = [m.content for m in messages if m.role == "learner"]
+    feedback = await analysis_service.make_feedback(
+        session, llm, scene.id, skeleton, state.choice_made, learner_lines
+    )
+    # feedback cost is recorded on a narrator row so the scene total stays complete
+    await story_repo.add_message(session, scene.id, "narrator", "The scene ends.", feedback.usage)
+    scene.status = "finished"
+    scene.finished_at = datetime.now(UTC)
+    return state.model_copy(update={"feedback": feedback.data})
+
+
+async def send_message(
+    session: AsyncSession, llm: LLMGateway, scene_id: uuid.UUID, content: str
+) -> SceneRead:
+    scene, chapter, profile = await _load(session, scene_id)
+    state = SceneState.model_validate(scene.state)
+    if state.finished:
+        raise ConflictError("scene is finished")
+    if state.awaiting_choice:
+        raise ConflictError("make a choice first")
+
+    skeleton = ChapterSkeleton.model_validate(chapter.skeleton)
+    dressed = DressedScene.model_validate(scene.dressed_scene)
+    patterns = await analysis_service.load_patterns(session)
+
+    learner_msg = await story_repo.add_message(session, scene.id, "learner", content)
+    messages = await story_repo.list_messages(session, scene.id)
+    previous_line = next((m.content for m in reversed(messages) if m.role == "character"), "")
+
+    # the character reply and the analysis run in parallel: analysis never slows the story
+    system = _character_system(dressed, skeleton, state, profile, patterns)
+    turn_result, analysis_result = await asyncio.gather(
+        _character_turn(llm, system, messages),
+        analysis_service.analyze_message(llm, patterns, previous_line, content),
+        return_exceptions=True,
+    )
+    if isinstance(turn_result, BaseException):
+        raise turn_result
+
+    await story_repo.add_message(
+        session, scene.id, "character", turn_result.data.reply, turn_result.usage
+    )
+    if isinstance(analysis_result, BaseException):
+        logger.warning("analysis failed for message %s: %s", learner_msg.id, analysis_result)
+    else:
+        await _store_analysis(session, profile.id, learner_msg, analysis_result, patterns)
+
+    state = apply_turn(state, skeleton, turn_result.data)
+    state = await _finish_if_done(session, llm, scene, skeleton, state)
+    scene.state = state.model_dump(mode="json")
+    await session.commit()
+    return await get_scene(session, scene.id)
+
+
+async def _store_analysis(
+    session: AsyncSession,
+    profile_id: uuid.UUID,
+    learner_msg: Message,
+    result: LLMStructured[AnalysisOut],
+    patterns: list[Pattern],
+) -> None:
+    await analysis_service.store_analysis(
+        session, profile_id, learner_msg.id, result.data, patterns
+    )
+    await story_repo.add_usage(session, learner_msg, result.usage)
+
+
+async def make_choice(
+    session: AsyncSession, llm: LLMGateway, scene_id: uuid.UUID, intent: str
+) -> SceneRead:
+    scene, chapter, profile = await _load(session, scene_id)
+    state = SceneState.model_validate(scene.state)
+    skeleton = ChapterSkeleton.model_validate(chapter.skeleton)
+    dressed = DressedScene.model_validate(scene.dressed_scene)
+    try:
+        state = apply_choice(state, skeleton, intent)
+    except ValueError as e:
+        raise ConflictError(str(e)) from e
+
+    label = next((o.label for o in dressed.choice_options if o.intent == intent), intent)
+    await story_repo.add_message(session, scene.id, "narrator", f"You decide: {label}")
+
+    patterns = await analysis_service.load_patterns(session)
+    messages = await story_repo.list_messages(session, scene.id)
+    system = _character_system(dressed, skeleton, state, profile, patterns)
+    turn = await _character_turn(llm, system, messages)
+    await story_repo.add_message(session, scene.id, "character", turn.data.reply, turn.usage)
+
+    state = apply_turn(state, skeleton, turn.data)
+    state = await _finish_if_done(session, llm, scene, skeleton, state)
+    scene.state = state.model_dump(mode="json")
+    await session.commit()
+    return await get_scene(session, scene.id)
+
+
+# ---------- read ----------
+
+
+async def get_scene(session: AsyncSession, scene_id: uuid.UUID) -> SceneRead:
+    scene, chapter, _ = await _load(session, scene_id)
+    state = SceneState.model_validate(scene.state)
+    dressed = DressedScene.model_validate(scene.dressed_scene)
+    messages = await story_repo.list_messages(session, scene.id)
+    choice = (
+        ChoiceRead(prompt=dressed.choice_prompt, options=dressed.choice_options)
+        if state.awaiting_choice
+        else None
+    )
+    return SceneRead(
+        id=scene.id,
+        profile_id=scene.profile_id,
+        chapter=chapter_read(chapter),
+        status=scene.status,
+        setting=dressed.setting,
+        characters=dressed.characters,
+        beat_index=state.beat_index,
+        total_beats=len(ChapterSkeleton.model_validate(chapter.skeleton).beats),
+        messages=[MessageRead.model_validate(m) for m in messages],
+        choice=choice,
+        feedback=state.feedback,
+        total_cost_usd=await story_repo.scene_cost(session, scene.id),
+    )

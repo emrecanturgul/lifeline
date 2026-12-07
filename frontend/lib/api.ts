@@ -59,9 +59,16 @@ export type Mastery = {
   correct: number;
 };
 
+export type Recommended = {
+  chapter_id: number;
+  weak_patterns: { code: string; title: string }[];
+  replay: boolean;
+};
+
 export type Progress = {
   finished_chapter_ids: number[];
   active_scene_id: string | null;
+  recommended: Recommended | null;
 };
 
 export class ApiError extends Error {

@@ -13,6 +13,7 @@ from app.core.errors import ConflictError, NotFoundError
 from app.models.curriculum import Chapter, Pattern
 from app.models.profile import Profile
 from app.models.story import Message, Scene
+from app.repositories import analysis as analysis_repo
 from app.repositories import curriculum as curriculum_repo
 from app.repositories import story as story_repo
 from app.schemas.analysis import AnalysisOut
@@ -25,11 +26,20 @@ from app.schemas.story import (
     DressedScene,
     MessageRead,
     ProgressRead,
+    RecommendedRead,
     SceneRead,
     SceneState,
+    WeakPattern,
 )
 from app.services import analysis as analysis_service
 from app.services import profile as profile_service
+from app.services.recommend import (
+    ChapterTargets,
+    PatternStat,
+    Recommendation,
+    recommend_chapter,
+    weakest_patterns,
+)
 from app.services.scene_flow import apply_choice, apply_turn
 
 logger = logging.getLogger(__name__)
@@ -61,12 +71,33 @@ async def _pick_chapter(
         if chapter is None:
             raise NotFoundError("chapter", chapter_id)
         return chapter
-    done = await story_repo.finished_chapter_ids(session, profile_id)
+    rec, chapters = await _recommend(session, profile_id)
+    if rec is None:
+        raise ConflictError("no chapters available")
+    return next(c for c in chapters if c.id == rec.chapter_id)
+
+
+# ---------- hidden curriculum ----------
+
+
+async def _stats(session: AsyncSession, profile_id: uuid.UUID) -> list[PatternStat]:
+    rows = await analysis_repo.list_mastery(session, profile_id)
+    return [PatternStat(p.code, m.score, m.attempts) for p, m in rows if m is not None]
+
+
+async def _recommend(
+    session: AsyncSession, profile_id: uuid.UUID
+) -> tuple[Recommendation | None, list[Chapter]]:
     chapters = await curriculum_repo.list_chapters(session)
-    remaining = [c for c in chapters if c.id not in done]
-    if not remaining:
-        raise ConflictError("all chapters are finished")
-    return remaining[0]
+    targets = [
+        ChapterTargets(
+            c.id, c.order_no, tuple(ChapterSkeleton.model_validate(c.skeleton).target_patterns)
+        )
+        for c in chapters
+    ]
+    finished = await story_repo.finished_chapter_ids(session, profile_id)
+    stats = await _stats(session, profile_id)
+    return recommend_chapter(targets, stats, finished), chapters
 
 
 # ---------- dressing (d8) ----------
@@ -87,9 +118,13 @@ def _profile_text(profile: Profile) -> str:
     )
 
 
-def _target_patterns(skeleton: ChapterSkeleton, patterns: list[Pattern]) -> list[Pattern]:
+def _target_patterns(
+    skeleton: ChapterSkeleton, patterns: list[Pattern], extra_codes: list[str] | None = None
+) -> list[Pattern]:
     by_code = {p.code: p for p in patterns}
-    return [by_code[c] for c in skeleton.target_patterns if c in by_code]
+    codes = list(skeleton.target_patterns)
+    codes += [c for c in extra_codes or [] if c not in codes]
+    return [by_code[c] for c in codes if c in by_code]
 
 
 def _patterns_text(patterns: list[Pattern]) -> str:
@@ -171,7 +206,9 @@ def _character_system(
     state: SceneState,
     profile: Profile,
     patterns: list[Pattern],
+    weak_codes: list[str],
 ) -> str:
+    """weak_codes: the learner's weakest patterns, woven in beside the chapter's own targets."""
     beats = dressed.beats if len(dressed.beats) == len(skeleton.beats) else skeleton.beats
     i = state.beat_index
     next_beat = beats[i + 1] if i + 1 < len(beats) else "(this is the last beat; end warmly)"
@@ -195,7 +232,7 @@ def _character_system(
         current_beat=beats[i],
         next_beat=next_beat,
         choice_context=choice_context,
-        patterns=_patterns_text(_target_patterns(skeleton, patterns)),
+        patterns=_patterns_text(_target_patterns(skeleton, patterns, weak_codes)),
     )
 
 
@@ -255,7 +292,8 @@ async def send_message(
     previous_line = next((m.content for m in reversed(messages) if m.role == "character"), "")
 
     # the character reply and the analysis run in parallel: analysis never slows the story
-    system = _character_system(dressed, skeleton, state, profile, patterns)
+    weak = weakest_patterns(await _stats(session, profile.id))
+    system = _character_system(dressed, skeleton, state, profile, patterns, weak)
     turn_result, analysis_result = await asyncio.gather(
         _character_turn(llm, system, messages),
         analysis_service.analyze_message(llm, patterns, previous_line, content),
@@ -309,7 +347,8 @@ async def make_choice(
 
     patterns = await analysis_service.load_patterns(session)
     messages = await story_repo.list_messages(session, scene.id)
-    system = _character_system(dressed, skeleton, state, profile, patterns)
+    weak = weakest_patterns(await _stats(session, profile.id))
+    system = _character_system(dressed, skeleton, state, profile, patterns, weak)
     turn = await _character_turn(llm, system, messages)
     await story_repo.add_message(session, scene.id, "character", turn.data.reply, turn.usage)
 
@@ -351,7 +390,17 @@ async def get_scene(session: AsyncSession, scene_id: uuid.UUID) -> SceneRead:
 
 async def get_progress(session: AsyncSession, profile_id: uuid.UUID) -> ProgressRead:
     await profile_service.get_profile(session, profile_id)  # 404 for unknown learners
+    rec, _ = await _recommend(session, profile_id)
+    recommended = None
+    if rec is not None:
+        titles = {p.code: p.title for p in await analysis_service.load_patterns(session)}
+        recommended = RecommendedRead(
+            chapter_id=rec.chapter_id,
+            weak_patterns=[WeakPattern(code=c, title=titles.get(c, c)) for c in rec.weak_patterns],
+            replay=rec.replay,
+        )
     return ProgressRead(
         finished_chapter_ids=sorted(await story_repo.finished_chapter_ids(session, profile_id)),
         active_scene_id=await story_repo.active_scene_id(session, profile_id),
+        recommended=recommended,
     )

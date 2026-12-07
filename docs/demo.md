@@ -26,7 +26,8 @@
 
 ## 4. kalıp haritası (30 sn)
 - ana ekrana dön. `present perfect + since/for` ve `agree` kalıplarının "çalışılmalı" olarak işaretlendiğini göster.
-- "sıradaki bölümler bu zayıf kalıpları kullandıracak şekilde seçilecek (sonraki faz)."
+- "sıradaki bölüm sırayla değil, bu zayıf kalıpları çalıştıran bölüm olarak seçildi" (ana ekrandaki gerekçe satırını göster).
+- "karakter de, bölümün kendi hedeflerine ek olarak en zayıf 2 kalıbını kullanmana fırsat yaratıyor."
 
 ## 5. mühendislik tarafı (1 dk)
 - mimari: router → service → repository. bütün llm çağrıları tek bir gateway'den geçiyor.

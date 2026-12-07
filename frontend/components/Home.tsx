@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { PatternMap } from "@/components/PatternMap";
-import { api, type Chapter, type Mastery, type Profile, type Scene } from "@/lib/api";
+import { api, type Chapter, type Mastery, type Profile, type Recommended, type Scene } from "@/lib/api";
 
 export function Home({
   profile,
@@ -17,6 +17,7 @@ export function Home({
   const [mastery, setMastery] = useState<Mastery[]>([]);
   const [finished, setFinished] = useState<number[]>([]);
   const [activeScene, setActiveScene] = useState<string | null>(null);
+  const [recommended, setRecommended] = useState<Recommended | null>(null);
   const [starting, setStarting] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -27,11 +28,13 @@ export function Home({
         setMastery(m);
         setFinished(p.finished_chapter_ids);
         setActiveScene(p.active_scene_id);
+        setRecommended(p.recommended);
       })
       .catch((e: Error) => setError(`hikâye yüklenemedi: ${e.message}. sunucu çalışıyor mu?`));
   }, [profile.id]);
 
-  const next = chapters.find((c) => !finished.includes(c.id));
+  // the backend picks the next chapter from the learner's weak patterns (hidden curriculum)
+  const next = chapters.find((c) => c.id === recommended?.chapter_id);
 
   async function resume(sceneId: string) {
     setError(null);
@@ -86,6 +89,12 @@ export function Home({
                   {c.title}
                 </h2>
                 <p className="mt-1 max-w-prose text-ink-soft" lang="en">{c.situation}</p>
+                {isNext && recommended && recommended.weak_patterns.length > 0 && (
+                  <p className="mt-2 max-w-prose text-sm">
+                    {recommended.replay ? "tekrar için önerilen. " : "sıradaki bölüm olarak seçildi. "}
+                    zorlandığın yapıyı çalıştırır: <span lang="en" className="font-semibold">{recommended.weak_patterns[0].title}</span>
+                  </p>
+                )}
                 {(isNext || done) && (
                   <button
                     onClick={() => start(c)}

@@ -103,6 +103,18 @@ class SceneRead(BaseModel):
     total_cost_usd: Decimal
 
 
+class WeakPattern(BaseModel):
+    code: str
+    title: str
+
+
+class RecommendedRead(BaseModel):
+    chapter_id: int
+    weak_patterns: list[WeakPattern] = Field(description="weak patterns this chapter practises")
+    replay: bool = Field(description="true when every chapter is done and this one is replayed")
+
+
 class ProgressRead(BaseModel):
     finished_chapter_ids: list[int]
     active_scene_id: uuid.UUID | None
+    recommended: RecommendedRead | None

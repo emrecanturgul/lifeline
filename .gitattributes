@@ -1,0 +1,2 @@
+# repoda satır sonları her zaman LF (docker/linux uyumu)
+* text=auto eol=lf

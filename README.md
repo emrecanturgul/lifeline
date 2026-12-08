@@ -24,7 +24,7 @@ browser (next.js) ──/api──▶ fastapi ──▶ llm gateway ──▶ cl
 - **Hidden curriculum:** the next chapter is recommended by the learner's weakest patterns, and the character is told to create chances to use them.
 - **Characters:** versioned prompts in `app/ai/prompts/` (`character_v2` keeps the roles straight: the learner's choices and profile are never taken over by the character).
 - **Cost awareness:** every llm call's tokens and USD cost are stored per message. Everything runs on the cheapest model by default, and a hard budget cap stops paid calls (a local ledger in dev, the `messages` table in prod).
-- **Evals:** a labelled golden set measures the analyser (pattern recall, correct/incorrect accuracy, error-type recall). Haiku reaches 89.5% / 100% / 90.9%.
+- **Evals:** a labelled golden set measures the analyser (pattern recall, correct/incorrect accuracy, error-type recall); Haiku reaches 89.5% / 100% / 90.9%. A second eval plays every choice of every chapter and has an llm judge check the character's reply (reacts to the choice, no role swap, no borrowing the learner's life); the judge agrees with hand labels on 89–90 of 90 replies.
 
 ## Stack
 
@@ -53,6 +53,7 @@ Pick the llm with `LLM_PROVIDER` in `.env`:
 ```bash
 uv run pytest                                  # tests (no db, no llm)
 uv run python -m evals.run_evals --limit 5     # analyser eval
+uv run python -m evals.run_choice_evals --reps 1 # character choice eval (~$0.01)
 uv run python -m app.scripts.llm_smoke         # first real llm call
 uv run python -m app.scripts.verify_demo --yes # full real-llm demo check, one report
 ```

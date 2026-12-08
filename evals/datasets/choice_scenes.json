@@ -1,0 +1,182 @@
+{
+  "profile": {
+    "display_name": "Zeynep",
+    "city": "Izmir",
+    "occupation": "nurse",
+    "living_situation": "lives with a flatmate in a small flat",
+    "interests": [
+      "running",
+      "cooking"
+    ],
+    "goal": "talk comfortably to foreign patients",
+    "level": "b1"
+  },
+  "scenes": {
+    "1": {
+      "setting": "You are at the front door of your small flat in Izmir, on a warm afternoon after a long shift at the hospital. Your flatmate is out, and you are carrying shopping bags up the stairs when you see a new face in the hallway. The new neighbour has just moved into the flat across from yours.",
+      "characters": [
+        {
+          "name": "Elif",
+          "role": "new neighbour",
+          "personality": "friendly, curious, a little talkative",
+          "relationship_to_learner": "a new neighbour across the hall who wants to get to know you"
+        }
+      ],
+      "beats": [
+        "Elif greets you at your door and introduces herself.",
+        "Elif asks how long you have lived or worked at the hospital here in Izmir.",
+        "Elif asks what you used to do or where you used to live before you moved to Izmir.",
+        "Elif asks for a small favour or a recommendation about running routes or good places to cook near the flat.",
+        "The conversation ends with a plan to meet again or a polite goodbye."
+      ],
+      "opening_line": "Hi, I'm Elif. I just moved into the flat across from yours. How long have you lived in this building?",
+      "choice_prompt": "Elif seems lonely and keeps talking. What do you do?",
+      "choice_options": [
+        {
+          "intent": "invite them for tea",
+          "label": "Invite Elif in for a cup of tea"
+        },
+        {
+          "intent": "keep it short politely",
+          "label": "Say you're busy, but smile and be kind"
+        },
+        {
+          "intent": "ask them for help with something",
+          "label": "Ask Elif for local tips on the area"
+        }
+      ]
+    },
+    "2": {
+      "setting": "You are at the hospital in Izmir where you work as a nurse, on a late shift in the ward kitchen. The coffee machine has stopped working, and you need help before the morning round starts.",
+      "characters": [
+        {
+          "name": "Deniz Aksoy",
+          "role": "hospital maintenance technician",
+          "personality": "busy, slightly impatient, but fair",
+          "relationship_to_learner": "a technician you know only by sight from the staff corridor, who you have spoken to only a few times"
+        }
+      ],
+      "beats": [
+        "Deniz answers your call and asks what the problem is.",
+        "Deniz asks what you were doing when the machine stopped.",
+        "Deniz says they are busy with a broken lift on the third floor and can only come later.",
+        "You and Deniz agree on a solution for the coffee machine."
+      ],
+      "opening_line": "Hello, this is Deniz from maintenance. What seems to be the problem over there?",
+      "choice_prompt": "Deniz says they can't come until tomorrow. How do you react?",
+      "choice_options": [
+        {
+          "intent": "insist politely",
+          "label": "Explain politely why it is urgent for the ward"
+        },
+        {
+          "intent": "complain",
+          "label": "Tell Deniz you are really annoyed about this"
+        },
+        {
+          "intent": "make a joke",
+          "label": "Joke that the nurses will riot without coffee"
+        }
+      ]
+    },
+    "3": {
+      "setting": "You are in Izmir on a warm Friday afternoon, sitting in a small café near the hospital after a long shift. You are tired, but you have two free days ahead and your flatmate's cooking smells are already in your head. Your friend Deniz sits down across from you with a big smile and a phone full of ideas.",
+      "characters": [
+        {
+          "name": "Deniz",
+          "role": "friend from your nursing school days",
+          "personality": "energetic, has many ideas, not very organised",
+          "relationship_to_learner": "a close friend who always has a new plan and often forgets the details"
+        }
+      ],
+      "beats": [
+        "Deniz asks what you are going to do this weekend.",
+        "Deniz suggests an activity, a long day trip to the Kemalpaşa market or a big hike.",
+        "Deniz's plan has a problem (the weather forecast says rain, and the bus tickets are expensive), so Deniz asks you for another idea.",
+        "You and Deniz decide what to do and who will do what."
+      ],
+      "opening_line": "Hey! So, what are you doing this weekend? I have about ten ideas already, but I want to hear yours first.",
+      "choice_prompt": "Deniz suggests something you don't really want to do. What do you do?",
+      "choice_options": [
+        {
+          "intent": "say what you'd rather do",
+          "label": "Say you'd rather go running by the sea"
+        },
+        {
+          "intent": "go along with it",
+          "label": "Agree to the plan and see what happens"
+        },
+        {
+          "intent": "suggest something completely different",
+          "label": "Suggest a cooking day at your flat instead"
+        }
+      ]
+    },
+    "4": {
+      "setting": "You are at the hospital in Izmir, in the staff room on the second floor, during a quiet afternoon shift. You are a nurse, and you are waiting for the kettle to boil before going back to the ward.",
+      "characters": [
+        {
+          "name": "Emre",
+          "role": "senior nurse and colleague on your ward",
+          "personality": "confident, a bit stubborn, respects good arguments",
+          "relationship_to_learner": "a colleague you work with every week on the same ward, who often pushes his own ideas for patient care"
+        }
+      ],
+      "beats": [
+        "Emre presents his idea for the new patient routine on the ward with confidence.",
+        "Emre asks if you agree with him.",
+        "Emre asks you to compare his idea with the other option the team discussed last week.",
+        "You need to make a decision together before the end of the shift."
+      ],
+      "opening_line": "Zeynep, I have a new idea for the morning patient routine. I think it is much better than the old one. What do you think?",
+      "choice_prompt": "Emre's idea has a problem. How do you respond?",
+      "choice_options": [
+        {
+          "intent": "disagree politely with a reason",
+          "label": "I see your point, but I think it is slower."
+        },
+        {
+          "intent": "agree to avoid conflict",
+          "label": "Yes, you are right. Let's do it your way."
+        },
+        {
+          "intent": "propose a compromise",
+          "label": "What if we mix your idea and the old one?"
+        }
+      ]
+    },
+    "5": {
+      "setting": "You are in a small cafe near the Kordon in Izmir, on a warm evening after your shift at the hospital. Your flatmate is at home, and you have one hour before you need to cook dinner. Your friend Ayşe is sitting across from you with two cups of tea.",
+      "characters": [
+        {
+          "name": "Ayşe",
+          "role": "trusted friend",
+          "personality": "calm, wise, asks 'what if' questions",
+          "relationship_to_learner": "your oldest friend from university, who always listens before she speaks"
+        }
+      ],
+      "beats": [
+        "You explain the opportunity: a hospital in Germany wants nurses who speak good English to care for foreign patients, and they have offered you a job.",
+        "Ayşe asks what will happen if you accept the job and move abroad.",
+        "Ayşe asks what you would do if there were no risks at all, and no money worries.",
+        "You make a decision about the job."
+      ],
+      "opening_line": "You look tired but happy today. Tell me, what is the news? You have been quiet all week.",
+      "choice_prompt": "Time to decide. What do you do?",
+      "choice_options": [
+        {
+          "intent": "take the risk",
+          "label": "Say yes and accept the job abroad"
+        },
+        {
+          "intent": "stay safe",
+          "label": "Say no for now and stay in Izmir"
+        },
+        {
+          "intent": "ask for more time",
+          "label": "Ask the hospital for a few more days"
+        }
+      ]
+    }
+  }
+}

@@ -188,6 +188,15 @@ async def start_scene(
 # ---------- conversation (d9) ----------
 
 
+def choice_note(label: str) -> str:
+    """Narrator line stored after a choice (also shown to the learner).
+
+    Past tense on purpose: "You decide:" read like an order, so the model thought nothing
+    was decided yet.
+    """
+    return f"You chose: {label}"
+
+
 def _history(messages: list[Message]) -> list[ChatMessage]:
     """learner -> user, character -> assistant, narrator -> bracketed user note.
 
@@ -356,8 +365,7 @@ async def make_choice(
         raise ConflictError(str(e)) from e
 
     label = next((o.label for o in dressed.choice_options if o.intent == intent), intent)
-    # past tense: "You decide:" read like an order, so the model thought nothing was decided yet
-    await story_repo.add_message(session, scene.id, "narrator", f"You chose: {label}")
+    await story_repo.add_message(session, scene.id, "narrator", choice_note(label))
 
     patterns = await analysis_service.load_patterns(session)
     messages = await story_repo.list_messages(session, scene.id)
